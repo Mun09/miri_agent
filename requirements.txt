@@ -1,0 +1,10 @@
+fastapi
+uvicorn
+python-dotenv
+pydantic-settings
+langchain
+langchain-openai
+xmltodict
+aiohttp
+pytest
+pytest-asyncio
