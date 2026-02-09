@@ -8,3 +8,4 @@ xmltodict
 aiohttp
 pytest
 pytest-asyncio
+json_repair

@@ -2,6 +2,7 @@ from pydantic import BaseModel, Field
 from typing import List
 from app.core.llm_client import llm_client
 import json
+import json_repair
 
 class Stakeholders(BaseModel):
     platform_role: str = Field(description="Role of the platform")
@@ -44,9 +45,8 @@ class Structurer:
     async def execute(self, user_input: str) -> BusinessModel:
         response = await llm_client.generate(self.SYSTEM_PROMPT, user_input)
         try:
-            # Basic cleaning of code blocks
-            clean_response = response.replace("```json", "").replace("```", "").strip()
-            data = json.loads(clean_response)
+            # Robust parsing with json_repair
+            data = json_repair.loads(response)
             return BusinessModel(**data)
         except Exception as e:
             print(f"Structure Error: {e}")

@@ -3,6 +3,7 @@ from app.core.llm_client import llm_client
 from app.modules.simulator import Scenario
 from app.modules.investigator import LegalEvidence
 import json
+import json_repair
 
 class RiskReport(BaseModel):
     risk_level: str = Field(description="Critical, Warning, or Safe")
@@ -15,12 +16,13 @@ class Auditor:
     Compare the 'Scenario' (User Action) with the 'Legal Evidence' (Laws/Precedents).
     Judge the risk level (Critical/Warning/Safe).
     Cite the specific law or precedent that justifies your verdict.
-    Output JSON:
+    Output JSON Format Template:
     {
-        "risk_level": "...",
-        "verdict": "...",
-        "citation": "..."
+        "risk_level": "Critical | Warning | Safe",
+        "verdict": "Detailed legal reasoning...",
+        "citation": "Specific Law Name Article X"
     }
+    Response MUST be valid JSON only. No markdown formatting.
     Response MUST be in Korean.
     """
 
@@ -32,8 +34,7 @@ class Auditor:
         """
         response = await llm_client.generate(self.SYSTEM_PROMPT, prompt)
         try:
-            clean_response = response.replace("```json", "").replace("```", "").strip()
-            data = json.loads(clean_response)
+            data = json_repair.loads(response)
             return RiskReport(**data)
         except Exception as e:
             print(f"Audit Error: {e}")

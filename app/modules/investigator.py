@@ -5,6 +5,7 @@ from app.core.llm_client import llm_client
 from app.utils.law_api_handler import law_api
 from app.modules.simulator import Scenario, AtomicAction
 import json
+import json_repair
 
 class LegalEvidence(BaseModel):
     relevant_laws: List[str] = Field(default_factory=list)
@@ -33,7 +34,7 @@ class Investigator:
         prompt = f"Action: {action.actor} {action.action} {action.object}"
         response = await llm_client.generate(self.EXPANSION_PROMPT, prompt)
         try:
-            return json.loads(response.replace("```json", "").replace("```", "").strip())
+            return json_repair.loads(response)
         except:
             return [action.object] # Fallback
 
